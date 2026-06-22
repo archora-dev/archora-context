@@ -11,6 +11,8 @@ export interface ParsedArgv {
   host?: string;
   /** Agent preset requested for `init` (cursor / claude / codex / mcp). */
   agent?: string;
+  /** Whether `--root` was passed explicitly (vs. defaulted to cwd). */
+  rootProvided: boolean;
   /** Sub-action for `license` (activate / status / deactivate). */
   licenseAction?: 'activate' | 'status' | 'deactivate';
   /** License key argument for `license activate`. */
@@ -31,6 +33,7 @@ export function parseArgv(argv: string[]): ParsedArgv {
     watch: true,
     transport: 'stdio',
     port: 3917,
+    rootProvided: false,
     help: false,
   };
 
@@ -65,6 +68,7 @@ export function parseArgv(argv: string[]): ParsedArgv {
         const value = args[i + 1];
         if (value) {
           result.root = path.resolve(value);
+          result.rootProvided = true;
           i += 1;
         }
         break;

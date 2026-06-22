@@ -55,8 +55,10 @@ npx @archora/context init --agent codex    # ~/.codex/config.toml
 
 `init` writes (or merges into) an MCP config that runs the server against the
 current directory. Restart your agent afterwards. The `codex` preset merges into
-Codex's global `config.toml` (honoring `CODEX_HOME`); the others write a
-project-local JSON config.
+Codex's global `config.toml` (honoring `CODEX_HOME`); since that config is global
+and Codex launches servers in the active project, it follows the current project
+by default — pass `--root <path>` to pin one project. The other presets write a
+project-local JSON config pinned to that project.
 
 To run the server directly:
 

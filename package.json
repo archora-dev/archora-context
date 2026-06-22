@@ -1,6 +1,6 @@
 {
   "name": "@archora/context",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "MCP server that gives AI agents architectural context (layers, dependency graph, contracts, impact, hot zones) from Archora's analysis engine.",
   "author": "Archora <archora@archora.dev>",

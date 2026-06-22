@@ -11,6 +11,11 @@ import {
 export interface InitOptions {
   root: string;
   agent?: string;
+  /**
+   * Codex only: pin the server to this `root` instead of letting it follow the
+   * active project's working directory. Set when `--root` is passed explicitly.
+   */
+  pinRoot?: boolean;
 }
 
 export interface InitResult {
@@ -84,7 +89,8 @@ export async function runInit(options: InitOptions): Promise<InitResult> {
 
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   if (agent === 'codex') {
-    await fs.writeFile(configPath, mergeCodexToml(await readText(configPath), root), 'utf8');
+    const pinned = options.pinRoot ? root : undefined;
+    await fs.writeFile(configPath, mergeCodexToml(await readText(configPath), pinned), 'utf8');
   } else {
     const existing = existed ? await readJson(configPath) : undefined;
     await fs.writeFile(
@@ -101,9 +107,14 @@ export async function runInit(options: InitOptions): Promise<InitResult> {
     detected: { hasTsconfig, hasArchoraConfig },
   };
 
+  const scope =
+    agent === 'codex' && !options.pinRoot
+      ? '  follows the project Codex is launched in (cwd); pass --root to pin one project.\n'
+      : `  project: ${root}\n`;
+
   process.stdout.write(
     `archora-context: ${existed ? 'updated' : 'wrote'} ${description} at ${configPath}\n` +
-      `  project: ${root}\n` +
+      scope +
       `  tsconfig: ${hasTsconfig ? 'yes' : 'no'}, .archora.json: ${hasArchoraConfig ? 'yes' : 'no'}\n` +
       `  restart your agent to load the "archora" MCP server.\n`,
   );

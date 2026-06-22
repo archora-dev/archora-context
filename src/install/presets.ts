@@ -61,11 +61,18 @@ function tomlString(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
-/** The `[mcp_servers.archora]` table for Codex's `config.toml`. */
-export function codexServerBlock(root: string): string {
-  const entry = serverEntry(root);
-  const args = entry.args.map(tomlString).join(', ');
-  return `[mcp_servers.archora]\ncommand = ${tomlString(entry.command)}\nargs = [${args}]\n`;
+/**
+ * The `[mcp_servers.archora]` table for Codex's `config.toml`. Codex config is
+ * global, and it launches MCP servers with the active project as their working
+ * directory — so by default we omit `--root` and let the server analyze that
+ * project. Pass `root` only to pin the server to one fixed project.
+ */
+export function codexServerBlock(root?: string): string {
+  const baseArgs = ['-y', '@archora/context'];
+  const args = (root === undefined ? baseArgs : [...baseArgs, '--root', root])
+    .map(tomlString)
+    .join(', ');
+  return `[mcp_servers.archora]\ncommand = ${tomlString('npx')}\nargs = [${args}]\n`;
 }
 
 /**
@@ -73,7 +80,7 @@ export function codexServerBlock(root: string): string {
  * TOML, so we edit text rather than re-serialize: replace a prior
  * `[mcp_servers.archora]` table in place and leave everything else untouched.
  */
-export function mergeCodexToml(existing: string | undefined, root: string): string {
+export function mergeCodexToml(existing: string | undefined, root?: string): string {
   const block = codexServerBlock(root);
   if (!existing || existing.trim() === '') {
     return block;

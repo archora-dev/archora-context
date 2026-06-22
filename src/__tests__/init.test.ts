@@ -50,7 +50,7 @@ test('preserves existing servers when merging', async () => {
   expect(Object.keys(written.mcpServers).sort()).toEqual(['archora', 'other']);
 });
 
-test('writes a Codex config.toml under CODEX_HOME', async () => {
+test('writes a Codex config.toml that follows cwd (no pinned root by default)', async () => {
   const codexHome = await fs.mkdtemp(path.join(os.tmpdir(), 'archora-codex-'));
   vi.stubEnv('CODEX_HOME', codexHome);
   try {
@@ -62,6 +62,21 @@ test('writes a Codex config.toml under CODEX_HOME', async () => {
     expect(toml).toContain('[mcp_servers.archora]');
     expect(toml).toContain('command = "npx"');
     expect(toml).toContain('"@archora/context"');
+    expect(toml).not.toContain('--root');
+    expect(toml).not.toContain(dir);
+  } finally {
+    vi.unstubAllEnvs();
+    await fs.rm(codexHome, { recursive: true, force: true });
+  }
+});
+
+test('pins the root in the Codex config when requested', async () => {
+  const codexHome = await fs.mkdtemp(path.join(os.tmpdir(), 'archora-codex-'));
+  vi.stubEnv('CODEX_HOME', codexHome);
+  try {
+    await runInit({ root: dir, agent: 'codex', pinRoot: true });
+    const toml = await fs.readFile(path.join(codexHome, 'config.toml'), 'utf8');
+    expect(toml).toContain('--root');
     expect(toml).toContain(dir);
   } finally {
     vi.unstubAllEnvs();

@@ -14,7 +14,11 @@ async function main(): Promise<void> {
   }
 
   if (parsed.command === 'init') {
-    await runInit({ root: parsed.root, ...(parsed.agent ? { agent: parsed.agent } : {}) });
+    await runInit({
+      root: parsed.root,
+      pinRoot: parsed.rootProvided,
+      ...(parsed.agent ? { agent: parsed.agent } : {}),
+    });
     return;
   }
 
