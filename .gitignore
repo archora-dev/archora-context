@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# License signing material — never commit the private key.
+.license/
+.env.local

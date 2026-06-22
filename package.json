@@ -1,0 +1,71 @@
+{
+  "name": "@archora/context",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MCP server that gives AI agents architectural context (layers, dependency graph, contracts, impact, hot zones) from Archora's analysis engine.",
+  "author": "Archora <archora@archora.dev>",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://github.com/archora-dev/archora-context#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/archora-dev/archora-context.git"
+  },
+  "bugs": {
+    "url": "https://github.com/archora-dev/archora-context/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "architecture",
+    "ai-agents",
+    "dependency-analysis",
+    "cursor",
+    "claude-code"
+  ],
+  "bin": {
+    "archora-context": "dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "COMMERCIAL-LICENSE.md"
+  ],
+  "scripts": {
+    "dev": "vite-node src/index.ts --",
+    "build": "vite build --config vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "smoke": "npm run build && node scripts/smoke.mjs",
+    "license:keygen": "node scripts/license-key.mjs keygen",
+    "license:issue": "node scripts/license-key.mjs issue",
+    "benchmark": "npm run build && node scripts/benchmark.mjs",
+    "prepack": "npm run build && node -e \"import('node:fs').then(({chmodSync})=>chmodSync('dist/index.js',0o755))\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@archora/core": "^2.0.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@vue/compiler-sfc": "^3.5.35",
+    "chokidar": "^4.0.3",
+    "ignore": "^7.0.5",
+    "typescript": "~5.9.3",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.14.0",
+    "@types/node": "^20.17.6",
+    "eslint": "^9.14.0",
+    "typescript-eslint": "^8.13.0",
+    "vite": "^5.4.11",
+    "vite-node": "^2.1.4",
+    "vitest": "^2.1.4"
+  }
+}

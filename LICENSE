@@ -1,0 +1,93 @@
+Archora Context Source-Available License (Free-Tier + Commercial)
+
+Copyright (c) 2026 Aleksandr Kotov (the "Licensor"). All rights reserved.
+
+The source code and any other materials made available in this repository
+(collectively, the "Software") are proprietary to the Licensor and published
+in source-available form. This Software is NOT open source. Publication of this
+repository does NOT grant any rights beyond those expressly stated below.
+
+The Software has two tiers:
+
+  - "Free-Tier Features": the read-only MCP tools archora_map,
+    archora_where_to_put, archora_impact, archora_check_edit,
+    archora_find_existing, and archora_rules, run locally over the stdio
+    transport.
+
+  - "Team-Tier Features": the license-gated MCP tools archora_team_rules,
+    archora_session_log, and archora_review_self, and operation of the
+    Software as a shared/remote server (including the HTTP transport) for use
+    by more than one person.
+
+1. Free-Tier Grant
+
+   The Licensor grants you a perpetual, worldwide, royalty-free,
+   non-exclusive, non-transferable license to install and run the Free-Tier
+   Features (including via `npx`) for any purpose — personal, educational, or
+   commercial — and to use their outputs in your own work, subject to the
+   restrictions in Section 3.
+
+2. Team-Tier Features Require a Paid License
+
+   Use of the Team-Tier Features requires a valid paid commercial license from
+   the Licensor. Activating, enabling, accessing, or circumventing the license
+   gate that controls the Team-Tier Features without such a license is not
+   permitted. Pricing and terms are available on request.
+
+3. Restrictions
+
+   Except as expressly permitted above, you may NOT:
+
+   (a) remove or alter any copyright, trademark, license, or attribution
+       notice in the Software;
+   (b) copy, modify, publish, sublicense, distribute, sell, or host the
+       Software (or any derivative work), or offer it to third parties as a
+       service;
+   (c) redistribute a modified version of the Software;
+   (d) use the Software, its source code, or its outputs to train, fine-tune,
+       evaluate, benchmark, or otherwise develop machine-learning or
+       artificial-intelligence models, datasets, or systems;
+   (e) reverse-engineer the Software except to the extent that restriction is
+       prohibited by applicable law.
+
+4. No Implied License
+
+   No license is granted by implication, estoppel, exhaustion, course of
+   dealing, or otherwise. Public availability of this repository does not
+   change this.
+
+5. Trademarks
+
+   "Archora" and "Archora Context" and any associated names, logos, and brands
+   are trademarks of the Licensor. No trademark rights are granted by this
+   license.
+
+6. Term and Termination
+
+   Your rights under Sections 1 and 2 terminate automatically upon any breach
+   of this license. Upon termination you must stop using the Software and
+   delete all copies in your possession or control, except archival copies you
+   are required by law to retain.
+
+7. No Warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+8. Limitation of Liability
+
+   TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+   LICENSOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY,
+   OR CONSEQUENTIAL DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE
+   OR THIS LICENSE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+9. Governing Law
+
+   This license shall be governed by and construed in accordance with the laws
+   applicable at the Licensor's place of residence, without regard to its
+   conflict-of-laws principles.
+
+For commercial licensing inquiries, contact:
+  Email:    akotov@archora.dev
+  Telegram: @akotofff
