@@ -71,6 +71,35 @@ HTTP mode runs one server with a shared scan cache and session log, and a
 session per connected client — for teams, remote agents, and CI where a local
 stdio process is not available. Endpoint: `POST/GET/DELETE /mcp`.
 
+## Using it with an agent
+
+The server is passive: it only answers when the agent calls a tool. The agent
+decides *when* to ask, so connecting the server makes the tools available but
+does not guarantee the agent uses them. To make an agent consult Archora at the
+right moments, add the workflow to its instructions file — `AGENTS.md` (Codex),
+`CLAUDE.md` (Claude Code), `.cursor/rules` (Cursor), or the system prompt.
+
+A starting point that works across agents:
+
+```markdown
+## Architecture (Archora MCP)
+
+Before adding or moving code, use the `archora` MCP tools:
+
+- Understand the project with `archora_map`; check for duplicates with
+  `archora_find_existing` before writing anything new.
+- Decide placement with `archora_where_to_put`; respect the layer it returns.
+- Before adding an import, call `archora_check_edit` with the source and target.
+  If it returns BLOCK, do not write the import — pick the suggested direction.
+- Before changing a shared or high-fan-in module, call `archora_impact` to see
+  what depends on it.
+- After finishing a change, call `archora_review_self` (Team) to confirm you did
+  not add cycles or layer violations. Fix what it reports before handing off.
+```
+
+The tools are called at decision points — placement, imports, impact, final
+review — not continuously. Between them the agent reads and writes code as usual.
+
 ## Tools (free tier)
 
 | Tool | Input | Output |
