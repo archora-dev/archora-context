@@ -50,10 +50,13 @@ no human review.
 npx @archora/context init            # writes a generic mcp.json
 npx @archora/context init --agent cursor   # .cursor/mcp.json
 npx @archora/context init --agent claude   # claude_desktop_config.json
+npx @archora/context init --agent codex    # ~/.codex/config.toml
 ```
 
 `init` writes (or merges into) an MCP config that runs the server against the
-current directory. Restart your agent afterwards.
+current directory. Restart your agent afterwards. The `codex` preset merges into
+Codex's global `config.toml` (honoring `CODEX_HOME`); the others write a
+project-local JSON config.
 
 To run the server directly:
 

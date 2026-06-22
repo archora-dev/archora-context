@@ -50,6 +50,50 @@ test('preserves existing servers when merging', async () => {
   expect(Object.keys(written.mcpServers).sort()).toEqual(['archora', 'other']);
 });
 
+test('writes a Codex config.toml under CODEX_HOME', async () => {
+  const codexHome = await fs.mkdtemp(path.join(os.tmpdir(), 'archora-codex-'));
+  vi.stubEnv('CODEX_HOME', codexHome);
+  try {
+    const result = await runInit({ root: dir, agent: 'codex' });
+    expect(result.agent).toBe('codex');
+    expect(result.configPath).toBe(path.join(codexHome, 'config.toml'));
+
+    const toml = await fs.readFile(result.configPath, 'utf8');
+    expect(toml).toContain('[mcp_servers.archora]');
+    expect(toml).toContain('command = "npx"');
+    expect(toml).toContain('"@archora/context"');
+    expect(toml).toContain(dir);
+  } finally {
+    vi.unstubAllEnvs();
+    await fs.rm(codexHome, { recursive: true, force: true });
+  }
+});
+
+test('replaces the archora table but preserves other Codex servers', async () => {
+  const codexHome = await fs.mkdtemp(path.join(os.tmpdir(), 'archora-codex-'));
+  vi.stubEnv('CODEX_HOME', codexHome);
+  try {
+    await fs.writeFile(
+      path.join(codexHome, 'config.toml'),
+      'model = "o4"\n\n[mcp_servers.other]\ncommand = "foo"\nargs = []\n\n[mcp_servers.archora]\ncommand = "stale"\nargs = ["old"]\n',
+      'utf8',
+    );
+    await runInit({ root: dir, agent: 'codex' });
+    const toml = await fs.readFile(path.join(codexHome, 'config.toml'), 'utf8');
+    expect(toml).toContain('model = "o4"');
+    expect(toml).toContain('[mcp_servers.other]');
+    expect(toml).toContain('command = "foo"');
+    expect(toml).not.toContain('stale');
+    expect(toml).not.toContain('"old"');
+    expect(toml).toContain('"@archora/context"');
+    // Exactly one archora table remains.
+    expect(toml.match(/\[mcp_servers\.archora\]/g)).toHaveLength(1);
+  } finally {
+    vi.unstubAllEnvs();
+    await fs.rm(codexHome, { recursive: true, force: true });
+  }
+});
+
 test('rejects an unknown agent', async () => {
   await expect(runInit({ root: dir, agent: 'bogus' })).rejects.toThrow(/Unknown agent/);
 });

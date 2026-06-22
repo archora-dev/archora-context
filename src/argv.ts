@@ -9,7 +9,7 @@ export interface ParsedArgv {
   port: number;
   /** HTTP transport host (default 127.0.0.1). */
   host?: string;
-  /** Agent preset requested for `init` (cursor / claude / mcp). */
+  /** Agent preset requested for `init` (cursor / claude / codex / mcp). */
   agent?: string;
   /** Sub-action for `license` (activate / status / deactivate). */
   licenseAction?: 'activate' | 'status' | 'deactivate';
@@ -147,6 +147,6 @@ Options:
       --port <n>        HTTP port (default 3917)
       --host <h>        HTTP host (default 127.0.0.1)
       --out <file>      baseline: output path (default .archora/baseline.json)
-  -a, --agent <name>    init: cursor | claude | mcp (default: mcp)
+  -a, --agent <name>    init: cursor | claude | codex | mcp (default: mcp)
   -h, --help            Show this help
 `;

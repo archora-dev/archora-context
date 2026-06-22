@@ -1,6 +1,10 @@
+import os from 'node:os';
 import path from 'node:path';
 
-export type AgentPreset = 'cursor' | 'claude' | 'mcp';
+/** Agents whose config is a project-relative JSON file with a `mcpServers` map. */
+export type JsonAgentPreset = 'cursor' | 'claude' | 'mcp';
+/** Codex stores MCP servers in a global TOML file, so it is handled separately. */
+export type AgentPreset = JsonAgentPreset | 'codex';
 
 export interface PresetTarget {
   /** Config file path, relative to the project root. */
@@ -9,11 +13,17 @@ export interface PresetTarget {
   description: string;
 }
 
-export const PRESET_TARGETS: Record<AgentPreset, PresetTarget> = {
+export const PRESET_TARGETS: Record<JsonAgentPreset, PresetTarget> = {
   cursor: { file: path.join('.cursor', 'mcp.json'), description: 'Cursor project MCP config' },
   claude: { file: 'claude_desktop_config.json', description: 'Claude Desktop config' },
   mcp: { file: 'mcp.json', description: 'Generic MCP config' },
 };
+
+/** Absolute path of Codex's `config.toml`, honoring the `CODEX_HOME` override. */
+export function codexConfigPath(): string {
+  const home = process.env.CODEX_HOME ?? path.join(os.homedir(), '.codex');
+  return path.join(home, 'config.toml');
+}
 
 export interface ServerEntry {
   command: string;
@@ -45,4 +55,44 @@ export function mergeConfig(existing: unknown, root: string): { mcpServers: Reco
       archora: serverEntry(root),
     },
   };
+}
+
+function tomlString(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+/** The `[mcp_servers.archora]` table for Codex's `config.toml`. */
+export function codexServerBlock(root: string): string {
+  const entry = serverEntry(root);
+  const args = entry.args.map(tomlString).join(', ');
+  return `[mcp_servers.archora]\ncommand = ${tomlString(entry.command)}\nargs = [${args}]\n`;
+}
+
+/**
+ * Merge the archora server into an existing Codex `config.toml`. Codex config is
+ * TOML, so we edit text rather than re-serialize: replace a prior
+ * `[mcp_servers.archora]` table in place and leave everything else untouched.
+ */
+export function mergeCodexToml(existing: string | undefined, root: string): string {
+  const block = codexServerBlock(root);
+  if (!existing || existing.trim() === '') {
+    return block;
+  }
+
+  const lines = existing.split('\n');
+  const headerIdx = lines.findIndex((line) => line.trim() === '[mcp_servers.archora]');
+  if (headerIdx === -1) {
+    return `${existing.replace(/\s*$/, '')}\n\n${block}`;
+  }
+
+  // Our table spans from its header to the next table header (or end of file).
+  let end = headerIdx + 1;
+  for (; end < lines.length; end += 1) {
+    const line = lines[end];
+    if (line === undefined || line.trimStart().startsWith('[')) break;
+  }
+  const before = lines.slice(0, headerIdx);
+  const after = lines.slice(end);
+  const rebuilt = [...before, block.trimEnd(), ...after].join('\n');
+  return `${rebuilt.replace(/\n{3,}/g, '\n\n').replace(/\s*$/, '')}\n`;
 }
